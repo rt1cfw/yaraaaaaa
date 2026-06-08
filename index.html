@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعالم يارا الخاص</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;500;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        body {
+            /* دمج انسيابي وعشوائي فخم بين الأسود والرصاصي والأبيض */
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 40%, #e2e8f0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* حاوية الصفحات بدون خلفيات مربعة ثقيلة */
+        .container {
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            z-index: 10;
+            position: relative;
+        }
+
+        .step {
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+            animation: fadeIn 0.8s ease-in-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- تصميم وتحريك الظرف (محاكاة الصورة المعطاة) --- */
+        .envelope-container {
+            position: relative;
+            width: 280px;
+            height: 180px;
+            margin: 2rem auto;
+            background: #cbd5e1; /* لون رصاصي للظرف */
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        .envelope-container:hover {
+            transform: scale(1.03);
+        }
+        /* غطاء الظرف العلوي */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            border-top: 100px solid #94a3b8; /* درجة رصاصي متناسقة */
+            transform-origin: top;
+            transition: transform 0.4s ease z-index 0.2s;
+            z-index: 3;
+        }
+        /* الجزء الأمامي للظرف ليعطي عمق للداخل */
+        .envelope-front {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 140px solid #cbd5e1;
+            border-right: 140px solid #cbd5e1;
+            border-bottom: 90px solid #b4f4;
+            border-top: 90px solid transparent;
+            border-radius: 0 0 10px 10px;
+            z-index: 4;
+            pointer-events: none;
+        }
+        /* القلب الأبيض (الختم) */
+        .heart-seal {
+            position: absolute;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 30px;
+            background: #ffffff; /* قلب أبيض */
+            transform: translateX(-50%) rotate(45deg);
+            z-index: 5;
+            transition: opacity 0.3s ease;
+        }
+        .heart-seal::before, .heart-seal::after {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: #ffffff;
+            border-radius: 50%;
+        }
+        .heart-seal::before { left: -15px; }
+        .heart-seal::after { top: -15px; }
+
+        /* الرسالة الأولى المخفية داخل الظرف وتخرج منه */
+        .letter-inside {
+            position: absolute;
+            bottom: 10px;
+            left: 5%;
+            width: 90%;
+            background: rgba(255, 255, 255, 0.95);
+            color: #0f172a;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 2;
+            transition: transform 0.5s ease, opacity 0.5s ease;
+            opacity: 0;
+            transform: translateY(0);
+            text-align: right;
+            pointer-events: none;
+        }
+        /* أنميشن فتح الظرف وخروج الرسالة */
+        .envelope-container.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+        .envelope-container.open .heart-seal {
+            opacity: 0;
+        }
+        .envelope-container.open .letter-inside {
+            opacity: 1;
+            transform: translateY(-160px);
+            pointer-events: auto;
+            z-index: 10;
+        }
+
+        /* نصوص نمط اليد المكتوبة حول الظرف */
+        .handwritten-text {
+            font-size: 1.8rem;
+            font-weight: 300;
+            color: #f1f5f9;
+            margin: 1rem 0;
+            letter-spacing: 1px;
+        }
+
+        /* النصوص العادية والرسائل */
+        h1 { font-size: 2.2rem; color: #ffffff; margin-bottom: 1.5rem; }
+        p { font-size: 1.15rem; color: #e2e8f0; line-height: 2; margin-bottom: 1.5rem; }
+
+        /* الأزرار الأنيقة الرصاصية والبيضاء */
+        .nav-buttons { display: flex; justify-content: center; gap: 15px; margin-top: 2rem; }
+        .btn {
+            background: transparent;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 10px 30px;
+            font-size: 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            background: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+        }
+
+        /* --- تصميم الصورة المعلقة بالثلاث خيوط المتحركة --- */
+        .photo-hanger {
+            position: relative;
+            margin: 0 auto 2.5rem auto;
+            width: 180px;
+            height: 240px;
+            animation: swing 4s infinite ease-in-out;
+            transform-origin: top center;
+        }
+        .string {
+            position: absolute;
+            top: -60px;
+            width: 1px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.1), rgba(255, 255, 255, 0.6));
+            height: 65px;
+        }
+        .string-left { left: 15%; }
+        .string-center { left: 50%; }
+        .string-right { left: 85%; }
+
+        .yara-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border: 8px solid #ffffff;
+            border-bottom: 35px solid #ffffff;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+            border-radius: 4px;
+        }
+        @keyframes swing {
+            0%, 100% { transform: rotate(-3.5deg); }
+            50% { transform: rotate(3.5deg); }
+        }
+
+        /* --- تصميم الورقة الأخيرة (ورقة سوداء وخط فاتح مع وردة حمراء باليسار) --- */
+        .black-paper {
+            background: #0f172a; /* ورقة سوداء فخمة */
+            color: #f1f5f9;
+            padding: 2.5rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            text-align: right;
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+        }
+        .black-paper p {
+            color: #cbd5e1 !important;
+            font-weight: 400;
+            margin-bottom: 0;
+        }
+        /* الوردة الحمراء على اليسار */
+        .red-rose {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 1.8rem;
+            animation: pulseRose 2s infinite ease-in-out;
+        }
+        @keyframes pulseRose {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* صندوق الموسيقى المبسط */
+        .music-box {
+            padding: 2rem;
+            border: 1px dashed rgba(255,255,255,0.2);
+            border-radius: 15px;
+            background: rgba(255,255,255,0.03);
+        }
+
+        /* --- تأثير مطر الورد الأبيض --- */
+        .rose-petal {
+            position: absolute;
+            top: -20px;
+            background: radial-gradient(circle, #ffffff 60%, #f1f5f9 100%);
+            border-radius: 50% 0 50% 50%;
+            opacity: 0.8;
+            pointer-events: none;
+            z-index: 1;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.7; }
+            100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ملف الصوت الثابت من جهازك -->
+    <audio id="bg-music" src="song.mp3" loop></audio>
+
+    <div class="container">
+        
+        <!-- الخطوة 1: الظرف التفاعلي (مستوحى من صورتك تماماً ولكن بألوانك) -->
+        <div class="step active" id="step-1">
+            <div class="handwritten-text">hey yara!</div>
+            
+            <div class="envelope-container" id="main-envelope" onclick="openEnvelope()">
+                <div class="envelope-flap"></div>
+                <div class="heart-seal"></div>
+                <div class="envelope-front"></div>
+                
+                <!-- الرسالة الأولى تخرج من داخل الظرف عند الضغط -->
+                <div class="letter-inside">
+                    <h3 style="margin-bottom: 0.5rem; color:#0f172a;">يهلا يارا ✨</h3>
+                    <p style="color: #334155; font-size: 1rem; line-height: 1.6; margin-bottom: 1rem;">
+                        هذا المكان صُمم خصيصًا لك، ليكون شيئًا مميزًا يحمل اسمك ويعكس جمال حضورك. أتمنى أن ترسمي ابتسامة وأنتِ تتجولين بين صفحاته، وأن تعرفي أن هناك من خصص وقتًا وجهدًا ليصنع لك شيئًا فريدًا.
+                        <br><br>
+                        أتمنى لك أيامًا جميلة مليئة بالفرح والنجاح.
+                    </p>
+                    <div style="text-align:center;">
+                        <button class="btn" style="color:#0f172a; border-color:#0f172a;" onclick="event.stopPropagation(); goToStep(2);">التالي ←</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="handwritten-text">you've got a new message</div>
+        </div>
+
+        <!-- الخطوة 2: تشغيل الأغنية والموسيقى -->
+        <div class="step" id="step-2">
+            <h1>الموسيقى الخاصّة بكِ 🎵</h1>
+            <div class="music-box">
+                <p style="text-align:center; margin-bottom:1.5rem;">اضغطي على تشغيل لتستمعي للأغنية قبل الانتقال لصفحتك</p>
+                <button class="btn" onclick="playMusic()" style="background:#ffffff; color:#0f172a; font-weight:700;">▶ تشغيل الأغنية</button>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn" onclick="goToStep(1)">السابق</button>
+                <button class="btn" onclick="goToStep(3)">التالي ←</button>
+            </div>
+        </div>
+
+        <!-- الخطوة 3: الصورة المعلقة بـ 3 خيوط ومطر الورد والورقة السوداء بالوردة الحمراء -->
+        <div class="step" id="step-3">
+            
+            <!-- الصورة المعلقة بالخيوط الثلاثة وتتحرك بنعومة -->
+            <div class="photo-hanger">
+                <div class="string string-left"></div>
+                <div class="string string-center"></div>
+                <div class="string string-right"></div>
+                <img src="yara.jpg" alt="Yara" class="yara-photo">
+            </div>
+
+            <!-- الورقة السوداء الفخمة وعليها وردة حمراء من اليسار -->
+            <div class="black-paper">
+                <div class="red-rose">🌹</div> <!-- الوردة الحمراء على اليسار -->
+                <p>
+                    أحب أن أقول لك إنك شخص يترك أثرًا جميلًا أينما كان. تمتلكين جمالًا يلفت النظر، لكن الأجمل منه أخلاقك وطريقتك الراقية في التعامل مع الآخرين.
+                    <br><br>
+                    أنتِ أنيقة في حضورك، مميزة في أسلوبك، وقوية أكثر مما تتخيلين. لا تدعي أي لحظة صعبة تجعلك تنسين قيمتك، فأنتِ تستحقين كل خير وكل نجاح وكل سعادة.
+                    <br><br>
+                    حافظي على ابتسامتك وطموحك، فهناك أشياء جميلة كثيرة بانتظارك في المستقبل. وتذكري دائمًا أن تميّزك لا يأتي من شكلك فقط، بل من شخصيتك وقلبك وروحك الجميلة.
+                    <br><br>
+                    أتمنى لك أيامًا مليئة بالفرح والنجاح واللحظات التي تستناك.
+                </p>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn" onclick="goToStep(2)">السابق</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const music = document.getElementById('bg-music');
+        let roseInterval;
+
+        function openEnvelope() {
+            document.getElementById('main-envelope').classList.add('open');
+        }
+
+        function goToStep(stepNumber) {
+            // إخفاء جميع الخطوات
+            document.querySelectorAll('.step').forEach(step => step.classList.remove('active'));
+            
+            // إظهار الخطوة الحالية
+            document.getElementById(`step-${stepNumber}`).classList.add('active');
+
+            // تفعيل مطر الورد الأبيض فقط في الصفحة الأخيرة (خطوة 3)
+            if (stepNumber === 3) {
+                startRoseRain();
+            } else {
+                stopRoseRain();
+            }
+        }
+
+        function playMusic() {
+            music.play().then(() => {
+                alert("تم تشغيل الأغنية! يمكنك الآن الضغط على التالي لرؤية المفاجأة 🤍");
+            }).catch(error => {
+                console.log("التحميل التلقائي محظور");
+            });
+        }
+
+        function startRoseRain() {
+            if (roseInterval) return;
+            roseInterval = setInterval(() => {
+                const petal = document.createElement('div');
+                petal.classList.add('rose-petal');
+                const size = Math.random() * 12 + 10;
+                petal.style.width = `${size}px`;
+                petal.style.height = `${size}px`;
+                petal.style.left = Math.random() * 100 + 'vw';
+                petal.style.animationDuration = Math.random() * 3 + 4 + 's';
+                document.body.appendChild(petal);
+                setTimeout(() => { petal.remove(); }, 7000);
+            }, 250);
+        }
+
+        function stopRoseRain() {
+            clearInterval(roseInterval);
+            roseInterval = null;
+            document.querySelectorAll('.rose-petal').forEach(petal => petal.remove());
+        }
+    </script>
+</body>
+</html>
